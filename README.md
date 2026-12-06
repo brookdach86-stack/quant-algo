@@ -1,3 +1,5 @@
+![License Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue)
+
 # quant-algo：AWQ vs GPTQ 量化对比（阶段 2）
 
 ## 是什么
@@ -10,6 +12,7 @@
 
 - `exp1_rtn_awq_gptq.py`：三种方案实现 + AWQ alpha sweep，主实验
 - `exp2_quant_impl.py`：把 AWQ/GPTQ 抽成独立函数，带 assert 达标检查
+- `plot_quant.py`：绘图脚本，数据硬编码自 exp1 实测结果
 
 ## 跑
 
@@ -19,6 +22,8 @@ python exp2_quant_impl.py
 ```
 
 ## 结果
+
+![quant comparison](figures/quant_comparison.png)
 
 AWQ alpha sweep（exp1 实测）：
 
