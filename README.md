@@ -1,0 +1,51 @@
+# quant-algo：AWQ vs GPTQ 量化对比（阶段 2）
+
+## 是什么
+
+阶段 2 的算法侧实验：在同一份含 outlier 的合成数据上，对比三种 INT4 量化方案的精度——RTN（直接舍入）、AWQ（激活感知缩放）、GPTQ（Hessian 误差补偿）。
+
+数据口径：`W[256,512] ~ N(0, 0.02)`，`X[64,512] ~ N(0, 0.5)`，其中 10 个通道放大 12 倍当 outlier，`group=128`、4bit（对称 ±7）。
+
+## 文件
+
+- `exp1_rtn_awq_gptq.py`：三种方案实现 + AWQ alpha sweep，主实验
+- `exp2_quant_impl.py`：把 AWQ/GPTQ 抽成独立函数，带 assert 达标检查
+
+## 跑
+
+```bash
+python exp1_rtn_awq_gptq.py
+python exp2_quant_impl.py
+```
+
+## 结果
+
+AWQ alpha sweep（exp1 实测）：
+
+| alpha | rel_err vs fp32 |
+| --- | --- |
+| 0.00 | 11.54% |
+| 0.25 | 8.61% |
+| 0.50 | 10.97% |
+| 0.75 | 18.62% |
+| 1.00 | 30.66% |
+
+三种方案（AWQ 取最优 alpha=0.25）：
+
+| scheme | rel_err vs fp32 |
+| --- | --- |
+| RTN | 11.54% |
+| AWQ (a=0.25) | 8.61% |
+| GPTQ | 10.15% |
+
+量化后零值比例：RTN 16.11%、AWQ 17.57%、GPTQ 16.05%。
+
+## 结论
+
+- AWQ 最优（8.61%），比 RTN 好 2.9pp；GPTQ 次之（10.15%）。在 outlier 主导的数据下，激活感知缩放比 Hessian 补偿更对症。
+- alpha 有最优值 0.25：太小（0）等于没缩放，太大（1.0）把正常通道也放大了，误差反而 30.66%。alpha 本质是「outlier 保留力度」的旋钮。
+- 跟阶段 1 精度笔记对上了：outlier 是精度头号杀手，AWQ 就是直接冲 outlier 去的。
+
+## 下一步（算法 → kernel）
+
+AWQ 的 per-channel scale 会把 scale 布局从 per-group `[N, K/gs]` 变成 per-channel `[N]`，kernel 的后乘路径和访存跟着变。阶段 3 要把这个落到 CUDA kernel。
