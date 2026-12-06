@@ -29,13 +29,13 @@ plt.rcParams.update({
 # ---------------------------------------------------------------
 # 图 0：架构图 —— 三种量化路径共用同一份含 outlier 的输入
 # ---------------------------------------------------------------
-fig, ax = plt.subplots(figsize=(14, 7.0))
-ax.set_xlim(0, 14)
+fig, ax = plt.subplots(figsize=(10.5, 5.0))
+ax.set_xlim(0, 13.6)
 ax.set_ylim(0, 7.0)
 ax.axis("off")
 
 
-def box(x, y, w, h, text, fc, ec, fs=11):
+def box(x, y, w, h, text, fc, ec, fs=12.5):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.07,rounding_size=0.13",
                                 facecolor=fc, edgecolor=ec, linewidth=1.8))
     ax.text(x + w/2, y + h/2, text, ha="center", va="center", fontsize=fs, fontweight="bold")
@@ -46,34 +46,34 @@ def arrow(x1, y1, x2, y2, color="#555555"):
                                  linewidth=1.8, color=color))
 
 
-box(0.2, 2.6, 2.0, 1.3,
+box(0.15, 2.6, 2.55, 1.35,
     "W [256,512]\nX [64,512]\n\n10 ch ×12 outlier\ngroup=128, 4-bit",
-    "#ECEFF1", "#90A4AE", fs=11)
+    "#ECEFF1", "#90A4AE", fs=11.5)
 
 paths = [
-    (2.9, 4.35, "RTN\n\n直接分组舍入\nper-group amax scale", "#F5F5F5", "#9E9E9E"),
-    (2.9, 2.95, "AWQ\n\n激活感知缩放\ns = |X|^alpha, alpha=0.25", "#E8F5E9", C_BEST),
-    (2.9, 1.55, "GPTQ\n\nHessian 误差补偿\n逐列校正 + damp", "#E3F2FD", C_BASE),
+    (3.3, 4.35, "RTN\n\n直接分组舍入\nper-group amax scale", "#F5F5F5", "#9E9E9E"),
+    (3.3, 2.95, "AWQ\n\n激活感知缩放\ns = |X|^alpha, alpha=0.25", "#E8F5E9", C_BEST),
+    (3.3, 1.55, "GPTQ\n\nHessian 误差补偿\n逐列校正 + damp", "#E3F2FD", C_BASE),
 ]
 for x, y, t, fc, ec in paths:
-    box(x, y, 3.1, 1.1, t, fc, ec, fs=10.5)
-    arrow(2.2, 3.25, x, y + 0.55)
+    box(x, y, 3.3, 1.1, t, fc, ec, fs=11.5)
+    arrow(2.7, 3.27, x, y + 0.55)
 
-box(6.6, 2.6, 2.4, 1.3, "量化权重 Wq\n\nINT4 对称 ±7\n反量化回 fp32", "#EDE7F6", "#5E35B1", fs=11)
+box(7.0, 2.6, 2.75, 1.35, "量化权重 Wq\n\nINT4 对称 ±7\n反量化回 fp32", "#EDE7F6", "#5E35B1", fs=12)
 for _, y, _, _, _ in paths:
-    arrow(6.0, y + 0.55, 6.6, 3.25)
+    arrow(6.6, y + 0.55, 7.0, 3.27)
 
-box(9.4, 2.6, 2.4, 1.3, "评估口径\n\nrel_err =\n||WqX − WX|| / ||WX||", "#FFF3E0", C_REF, fs=10.5)
-arrow(9.0, 3.25, 9.4, 3.25)
+box(10.1, 2.6, 3.25, 1.35, "评估口径\n\nrel_err =\n||WqX − WX|| / ||WX||", "#FFF3E0", C_REF, fs=11)
+arrow(9.75, 3.27, 10.1, 3.27)
 
-ax.text(0.2, 6.65, "quant-algo: AWQ vs GPTQ on outlier-dominated input", ha="left", va="center",
-        fontsize=19, fontweight="bold", color="#263238")
-ax.text(0.2, 6.18, "three INT4 schemes, one synthetic tensor, error measured on the actual matmul output",
-        ha="left", va="center", fontsize=12.5, color="#546E7A", style="italic")
+ax.text(0.15, 6.72, "quant-algo: AWQ vs GPTQ on outlier-dominated input", ha="left", va="center",
+        fontsize=20, fontweight="bold", color="#263238")
+ax.text(0.15, 6.10, "three INT4 schemes, one synthetic tensor, error measured on the actual matmul output",
+        ha="left", va="center", fontsize=12, color="#546E7A", style="italic")
 
-box(1.5, 0.18, 11.0, 1.0,
+box(1.2, 0.18, 11.2, 1.0,
     "实测：AWQ(a=0.25) 8.61%  <  GPTQ 10.15%  <  RTN 11.54%\noutlier 主导时，激活感知缩放比 Hessian 补偿更对症",
-    "#FAFAFA", "#B0BEC5", fs=11)
+    "#FAFAFA", "#B0BEC5", fs=12)
 
 fig.tight_layout()
 fig.savefig(os.path.join(FIG_DIR, "fig0_architecture.png"), bbox_inches="tight", dpi=170)
