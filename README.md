@@ -2,6 +2,8 @@
 
 # quant-algo：AWQ vs GPTQ 量化对比（阶段 2）
 
+![architecture](https://ghfast.top/https://raw.githubusercontent.com/brookdach86-stack/quant-algo/main/figures/fig0_architecture.png)
+
 ## 是什么
 
 阶段 2 的算法侧实验：在同一份含 outlier 的合成数据上，对比三种 INT4 量化方案的精度——RTN（直接舍入）、AWQ（激活感知缩放）、GPTQ（Hessian 误差补偿）。
@@ -23,7 +25,7 @@ python exp2_quant_impl.py
 
 ## 结果
 
-![quant comparison](https://ghfast.top/https://raw.githubusercontent.com/brookdach86-stack/quant-algo/main/figures/quant_comparison.png)
+![quant comparison](https://ghfast.top/https://raw.githubusercontent.com/brookdach86-stack/quant-algo/main/figures/fig1_quant_comparison.png)
 
 AWQ alpha sweep（exp1 实测）：
 
