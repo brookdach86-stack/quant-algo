@@ -29,51 +29,51 @@ plt.rcParams.update({
 # ---------------------------------------------------------------
 # 图 0：架构图 —— 三种量化路径共用同一份含 outlier 的输入
 # ---------------------------------------------------------------
-fig, ax = plt.subplots(figsize=(11, 5.6))
-ax.set_xlim(0, 11)
-ax.set_ylim(0, 5.6)
+fig, ax = plt.subplots(figsize=(14, 7.0))
+ax.set_xlim(0, 14)
+ax.set_ylim(0, 7.0)
 ax.axis("off")
 
 
-def box(x, y, w, h, text, fc, ec, fs=8.5):
+def box(x, y, w, h, text, fc, ec, fs=11):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.07,rounding_size=0.13",
-                                facecolor=fc, edgecolor=ec, linewidth=1.5))
+                                facecolor=fc, edgecolor=ec, linewidth=1.8))
     ax.text(x + w/2, y + h/2, text, ha="center", va="center", fontsize=fs, fontweight="bold")
 
 
 def arrow(x1, y1, x2, y2, color="#555555"):
-    ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=13,
-                                 linewidth=1.4, color=color))
+    ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=18,
+                                 linewidth=1.8, color=color))
 
 
-box(0.2, 2.05, 1.6, 1.0,
+box(0.2, 2.6, 2.0, 1.3,
     "W [256,512]\nX [64,512]\n\n10 ch ×12 outlier\ngroup=128, 4-bit",
-    "#ECEFF1", "#90A4AE", fs=8.0)
+    "#ECEFF1", "#90A4AE", fs=11)
 
 paths = [
-    (2.35, 3.45, "RTN\n\n直接分组舍入\nper-group amax scale", "#F5F5F5", "#9E9E9E"),
-    (2.35, 2.30, "AWQ\n\n激活感知缩放\ns = |X|^alpha, alpha=0.25", "#E8F5E9", C_BEST),
-    (2.35, 1.15, "GPTQ\n\nHessian 误差补偿\n逐列校正 + damp", "#E3F2FD", C_BASE),
+    (2.9, 4.35, "RTN\n\n直接分组舍入\nper-group amax scale", "#F5F5F5", "#9E9E9E"),
+    (2.9, 2.95, "AWQ\n\n激活感知缩放\ns = |X|^alpha, alpha=0.25", "#E8F5E9", C_BEST),
+    (2.9, 1.55, "GPTQ\n\nHessian 误差补偿\n逐列校正 + damp", "#E3F2FD", C_BASE),
 ]
 for x, y, t, fc, ec in paths:
-    box(x, y, 2.5, 0.85, t, fc, ec, fs=7.5)
-    arrow(1.85, 2.55, x, y + 0.425)
+    box(x, y, 3.1, 1.1, t, fc, ec, fs=10.5)
+    arrow(2.2, 3.25, x, y + 0.55)
 
-box(5.45, 2.05, 1.9, 1.0, "量化权重 Wq\n\nINT4 对称 ±7\n反量化回 fp32", "#EDE7F6", "#5E35B1", fs=8.0)
+box(6.6, 2.6, 2.4, 1.3, "量化权重 Wq\n\nINT4 对称 ±7\n反量化回 fp32", "#EDE7F6", "#5E35B1", fs=11)
 for _, y, _, _, _ in paths:
-    arrow(4.85, y + 0.425, 5.45, 2.55)
+    arrow(6.0, y + 0.55, 6.6, 3.25)
 
-box(7.75, 2.05, 1.9, 1.0, "评估口径\n\nrel_err =\n||WqX − WX|| / ||WX||", "#FFF3E0", C_REF, fs=8.0)
-arrow(7.35, 2.55, 7.75, 2.55)
+box(9.4, 2.6, 2.4, 1.3, "评估口径\n\nrel_err =\n||WqX − WX|| / ||WX||", "#FFF3E0", C_REF, fs=10.5)
+arrow(9.0, 3.25, 9.4, 3.25)
 
-ax.text(0.2, 5.30, "quant-algo: AWQ vs GPTQ on outlier-dominated input", ha="left", va="center",
-        fontsize=14, fontweight="bold", color="#263238")
-ax.text(0.2, 4.98, "three INT4 schemes, one synthetic tensor, error measured on the actual matmul output",
-        ha="left", va="center", fontsize=9, color="#546E7A", style="italic")
+ax.text(0.2, 6.65, "quant-algo: AWQ vs GPTQ on outlier-dominated input", ha="left", va="center",
+        fontsize=19, fontweight="bold", color="#263238")
+ax.text(0.2, 6.18, "three INT4 schemes, one synthetic tensor, error measured on the actual matmul output",
+        ha="left", va="center", fontsize=12.5, color="#546E7A", style="italic")
 
-box(1.6, 0.12, 8.2, 0.72,
+box(1.5, 0.18, 11.0, 1.0,
     "实测：AWQ(a=0.25) 8.61%  <  GPTQ 10.15%  <  RTN 11.54%\noutlier 主导时，激活感知缩放比 Hessian 补偿更对症",
-    "#FAFAFA", "#B0BEC5", fs=8.0)
+    "#FAFAFA", "#B0BEC5", fs=11)
 
 fig.tight_layout()
 fig.savefig(os.path.join(FIG_DIR, "fig0_architecture.png"), bbox_inches="tight", dpi=170)
@@ -92,13 +92,16 @@ colors = ["#8c8c8c", C_BEST, C_BASE]
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
 
-ax1.plot(alphas, alpha_err, marker="o", linewidth=2, color=C_WARN)
-for a, e in zip(alphas, alpha_err):
-    ax1.annotate(f"{e:.2f}%", (a, e), textcoords="offset points", xytext=(0, 8),
-                 ha="center", fontsize=9)
+ax1.plot(alphas, alpha_err, marker="o", linewidth=2, color=C_WARN, zorder=3)
+offsets = [((0, 14), "center"), ((0, -24), "center"), ((0, -22), "center"),
+           ((16, 6), "left"), ((0, 14), "center")]
+for a, e, (off, ha) in zip(alphas, alpha_err, offsets):
+    ax1.annotate(f"{e:.2f}%", (a, e), textcoords="offset points", xytext=off,
+                 ha=ha, fontsize=10, color="#37474F", zorder=4)
 best = min(alpha_err)
 ax1.scatter([alphas[alpha_err.index(best)]], [best], s=140, facecolors="none",
             edgecolors=C_BEST, linewidths=2, zorder=5)
+ax1.set_ylim(5, 34)
 ax1.set_xlabel("AWQ alpha")
 ax1.set_ylabel("rel_err vs FP32 (%)")
 ax1.set_title("AWQ alpha sweep (group=128, 4-bit)")
