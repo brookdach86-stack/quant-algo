@@ -23,7 +23,7 @@ python exp2_quant_impl.py
 
 ## 结果
 
-![quant comparison](figures/quant_comparison.png)
+![quant comparison](https://ghfast.top/https://raw.githubusercontent.com/brookdach86-stack/quant-algo/main/figures/quant_comparison.png)
 
 AWQ alpha sweep（exp1 实测）：
 
