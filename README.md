@@ -65,6 +65,11 @@ AWQ alpha sweep（exp1 实测）：
 - alpha 有最优值 0.25：太小（0）等于没缩放，太大（1.0）把正常通道也放大了，误差反而 30.66%。alpha 本质是「outlier 保留力度」的旋钮。
 - 跟阶段 1 精度笔记对上了：outlier 是精度头号杀手，AWQ 就是直接冲 outlier 去的。
 
-## 下一步（算法 → kernel）
+## 算法怎么反推 kernel
 
-AWQ 的 per-channel scale 会把 scale 布局从 per-group `[N, K/gs]` 变成 per-channel `[N]`，kernel 的后乘路径和访存跟着变。阶段 3 要把这个落到 CUDA kernel。
+这段是本仓库和阶段 1/3 的接口，详见 [AWQ-GPTQ-量化笔记.md](./AWQ-GPTQ-量化笔记.md) 第 4 节。
+
+- AWQ 的 per-channel scale 可以折进前一层权重，kernel 零改动——算法换精度，系统不付代价
+- GPTQ 的 desc_act 打乱列顺序，连续读变成 gather，v2 的 float4 向量化直接退化，v3 的 mma.s4 也没法向量化——算法换精度，系统要付 gather 代价
+
+INT4 GEMM 的 kernel 实现落在 [cuda-kernels](https://github.com/brookdach86-stack/cuda-kernels) 的矩阵乘法目录，本仓库只做算法选型，不重复实现。
